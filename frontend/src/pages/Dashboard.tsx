@@ -37,6 +37,12 @@ export default function Dashboard() {
       .catch((err) => {
         console.error("Failed to fetch activity:", err.message);
       });
+
+    // Keep pending list fresh so the >1h alert banner updates live
+    const t = setInterval(() => {
+      fetchPendingLoanRequests().then(setLoanRequests).catch(() => {});
+    }, 60000);
+    return () => clearInterval(t);
   }, []);
 
   useEffect(() => {
@@ -130,6 +136,13 @@ export default function Dashboard() {
     }
   };
 
+  // Loans pending for >1 hour — must be impossible to miss on
+  // phone or laptop (same banner shown at top of Dashboard).
+  const stuckPending = loanRequests.filter((r) => {
+    const ageMs = Date.now() - new Date(r.date).getTime();
+    return ageMs > 60 * 60 * 1000;
+  });
+
   useEffect(() => {
     const socket = io(
       import.meta.env.VITE_API_BASE_URL || "http://localhost:4000",
@@ -182,9 +195,79 @@ export default function Dashboard() {
     <div>
       <h1 className="mb-6 text-2xl font-bold">Dashboard Overview</h1>
 
+      {/* ── Stuck loan approvals — red banner, all devices ──── */}
+      {(stuckPending.length > 0 || loanRequests.length > 0) && (
+        <div
+          role="alert"
+          className={`mb-6 rounded-xl border p-4 sm:p-5 shadow-sm ${
+            stuckPending.length > 0
+              ? "bg-red-50 border-red-200"
+              : "bg-amber-50 border-amber-200"
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <span
+                className={`text-xl flex-shrink-0 ${
+                  stuckPending.length > 0 ? "text-red-600" : "text-amber-600"
+                }`}
+                aria-hidden
+              >
+                ⚠️
+              </span>
+              <div className="min-w-0">
+                <p
+                  className={`font-semibold text-sm sm:text-base ${
+                    stuckPending.length > 0 ? "text-red-800" : "text-amber-800"
+                  }`}
+                >
+                  {stuckPending.length > 0
+                    ? `${stuckPending.length} loan request${stuckPending.length === 1 ? "" : "s"} waiting over 1 hour`
+                    : `${loanRequests.length} loan request${loanRequests.length === 1 ? "" : "s"} pending approval`}
+                </p>
+                <p
+                  className={`text-xs sm:text-sm mt-0.5 ${
+                    stuckPending.length > 0 ? "text-red-700" : "text-amber-700"
+                  }`}
+                >
+                  {stuckPending.length > 0
+                    ? `Leader has been notified by SMS. Approve or reject below — ${stuckPending
+                        .slice(0, 3)
+                        .map(
+                          (r) =>
+                            `${r.member} (${Math.max(
+                              1,
+                              Math.floor(
+                                (Date.now() - new Date(r.date).getTime()) /
+                                  60000,
+                              ),
+                            )}m)`,
+                        )
+                        .join(", ")}${stuckPending.length > 3 ? "…" : ""}`
+                    : "Review and act on them as soon as possible."}
+                </p>
+              </div>
+            </div>
+            <a
+              href="#pending-loans"
+              className={`inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold text-white flex-shrink-0 ${
+                stuckPending.length > 0
+                  ? "bg-red-600 hover:bg-red-700"
+                  : "bg-amber-600 hover:bg-amber-700"
+              }`}
+            >
+              Review now
+            </a>
+          </div>
+        </div>
+      )}
+
       <StatsSection stats={stats} />
 
-      <h2 className="mt-10 mb-4 text-lg font-semibold">
+      <h2
+        id="pending-loans"
+        className="mt-10 mb-4 text-lg font-semibold scroll-mt-20"
+      >
         Pending Loan Requests
       </h2>
       <LoanRequestTable

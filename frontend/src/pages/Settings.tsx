@@ -20,6 +20,8 @@ export default function Settings() {
   const [loadingSettings, setLoadingSettings] = useState(true);
   const [broadcasting, setBroadcasting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [digestHour, setDigestHour] = useState<number>(19);
+  const [savingDigest, setSavingDigest] = useState(false);
 
   const [cycle, setCycle] = useState<CycleStatus | null>(null);
   const [newCycleStartDate, setNewCycleStartDate] = useState<Date | null>(
@@ -74,6 +76,7 @@ export default function Settings() {
         setMaxLoanPercent(res.data.maxLoanPercent ?? 50);
         setLastBroadcast(res.data.lastBroadcastMessage || "");
         setLastBroadcastAt(res.data.lastBroadcastAt || "");
+        setDigestHour(res.data.digestHour ?? 19);
       })
       .catch((err) => {
         console.error("Failed to load settings:", err.message);
@@ -110,6 +113,20 @@ export default function Settings() {
     }
   };
 
+  const handleDigestHourSave = async () => {
+    setSavingDigest(true);
+    try {
+      await axios.patch("/dashboard/settings", { digestHour });
+      toast.success(
+        `Daily digest will be sent at ${String(digestHour).padStart(2, "0")}:00`,
+      );
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "Failed to save digest time");
+    } finally {
+      setSavingDigest(false);
+    }
+  };
+
   if (loadingSettings) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -141,6 +158,51 @@ export default function Settings() {
           setMaxLoanPercent(updated.maxLoanPercent);
         }}
       />
+
+      {/* ── Daily Leader Digest ──────────────────────────────── */}
+      <div className="bg-white rounded-2xl shadow p-6">
+        <div className="flex items-center gap-3 mb-1">
+          <span className="text-2xl">📱</span>
+          <h2 className="text-lg font-semibold text-gray-800">
+            Daily Digest SMS
+          </h2>
+        </div>
+        <p className="text-sm text-gray-500 mb-4 ml-9">
+          The group leader receives a daily SMS summary — all savings,
+          repayments, loans out, and disputes, grouped by type and sorted by
+          time. Choose when it arrives.
+        </p>
+
+        <div className="ml-9 flex flex-col sm:flex-row sm:items-end gap-3">
+          <div className="w-full sm:w-48">
+            <label
+              htmlFor="digest-hour"
+              className="block text-xs text-gray-500 mb-1"
+            >
+              Delivery time (local time)
+            </label>
+            <select
+              id="digest-hour"
+              value={digestHour}
+              onChange={(e) => setDigestHour(Number(e.target.value))}
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              {Array.from({ length: 24 }, (_, h) => (
+                <option key={h} value={h}>
+                  {String(h).padStart(2, "0")}:00
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            onClick={handleDigestHourSave}
+            disabled={savingDigest}
+            className="px-5 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+          >
+            {savingDigest ? "Saving..." : "Save Time"}
+          </button>
+        </div>
+      </div>
 
       {/* ── Savings Cycle ────────────────────────────────────── */}
       <div className="bg-white rounded-2xl shadow p-6">
@@ -183,6 +245,14 @@ export default function Settings() {
               No active cycle. Start one once the group has agreed when this
               savings round will end.
             </p>
+            <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+              <p className="text-xs text-amber-800">
+                <strong>How cycles work:</strong> ending a cycle keeps all
+                history intact — nothing is deleted. The next cycle starts
+                fresh for new savings. Past transactions stay visible and
+                cannot be edited or removed.
+              </p>
+            </div>
             <div className="flex items-end gap-3">
               <div className="w-40">
                 <label className="block text-xs text-gray-500 mb-1">
@@ -289,6 +359,8 @@ export default function Settings() {
           Financial records — savings, loans, and repayments — cannot be edited
           here. All transactions are secured and multi-party verified. Records
           can only be changed through the USSD system by members directly.
+          Ending a cycle never deletes history; it only starts a fresh savings
+          round.
         </p>
       </div>
     </div>

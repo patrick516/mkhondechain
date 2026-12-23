@@ -5,6 +5,7 @@
 // Supported values:
 //   mock_airtel  → Mock Airtel Money (default)
 //   mock_tnm     → Mock TNM Mpamba
+//   onekhusa     → OneKhusa sandbox/live (push + payout)
 //   airtel       → Real Airtel Money API (when ready)
 //   tnm          → Real TNM Mpamba API (when ready)
 // ─────────────────────────────────────────────────────────────
@@ -25,6 +26,14 @@ switch (provider) {
   case "mock_tnm":
     gateway = require("./paymentGateways/mockTnmGateway");
     logger.info("PAYMENT_GATEWAY_LOADED", { provider: "Mock TNM Mpamba" });
+    break;
+
+  case "onekhusa":
+    gateway = require("./paymentGateways/onekhusaGateway");
+    logger.info("PAYMENT_GATEWAY_LOADED", {
+      provider: "OneKhusa",
+      env: process.env.ONEKHUSA_ENV || "sandbox",
+    });
     break;
 
   case "airtel":

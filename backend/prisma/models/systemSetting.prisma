@@ -27,6 +27,12 @@ model SystemSetting {
   savingWindowOpenTime  String  @default("08:00")
   savingWindowCloseTime String  @default("17:00")
 
+  // Daily leader digest SMS hour (0–23, server local time).
+  // Each group's leader picks when they want the grouped summary.
+  digestHour Int @default(19)
+  // Last day a digest was sent — prevents double-sends on restart.
+  lastDigestAt DateTime?
+
   lastBroadcastMessage String    @default("")
   lastBroadcastAt      DateTime?
 

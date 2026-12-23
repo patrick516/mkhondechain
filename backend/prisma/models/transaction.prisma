@@ -77,6 +77,9 @@ model Transaction {
   // Set once an overdue reminder SMS has been sent for this loan,
   // so the nightly job never reminds the same loan twice.
   overdueReminderSent Boolean @default(false)
+  // Set once the leader has been reminded (SMS + in-app) that a
+  // pending loan request has been waiting >1 hour for approval.
+  approvalReminderSent Boolean @default(false)
 
   disputesAgainst   Dispute[] @relation("DisputedTransaction")
   disputeResolution Dispute?  @relation("DisputeResolutionTransaction")

@@ -36,7 +36,10 @@ const cycleRoutes = require("./routes/cycleRoutes");
 const payoutRoutes = require("./routes/payoutRoutes");
 const auditRoute = require("./routes/auditRoute");
 const paymentWebhookRoutes = require("./routes/paymentWebhookRoutes");
+const onekhusaWebhookRoutes = require("./routes/onekhusaWebhookRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 const disputeRoutes = require("./routes/disputeRoutes");
+const socketRegistry = require("./utils/socketRegistry");
 
 const auth = require("./middleware/auth");
 
@@ -101,8 +104,15 @@ app.use("/ussd", ussdLimiter);
 // HTTP Parameter Pollution prevention
 app.use(hpp());
 
-// Request size limits
-app.use(express.json({ limit: "10kb" }));
+// Request size limits — keep rawBody for webhook HMAC verification
+app.use(
+  express.json({
+    limit: "10kb",
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: false, limit: "10kb" }));
 
 // Socket.IO
@@ -143,6 +153,7 @@ io.on("connection", (socket) => {
 });
 
 app.set("io", io);
+socketRegistry.setIo(io);
 
 prisma
   .$connect()
@@ -156,6 +167,8 @@ prisma
 app.use("/api/auth", authRoutes);
 app.use("/ussd", ussdRoutes);
 app.use("/api/payments/webhook", paymentWebhookRoutes);
+// OneKhusa async confirmations (pushpayment.* / payout.*)
+app.use("/api/payments/onekhusa/webhook", onekhusaWebhookRoutes);
 // Protected routes
 app.use("/api/loans", auth, loanRoutes);
 app.use("/api/members", auth, memberRoutes);
@@ -167,6 +180,7 @@ app.use("/api/cycle", auth, cycleRoutes);
 app.use("/api/payouts", auth, payoutRoutes);
 app.use("/audit", auth, auditRoute);
 app.use("/api/disputes", auth, disputeRoutes);
+app.use("/api/notifications", auth, notificationRoutes);
 
 app.use((err, req, res, next) => {
   logger.error("EXPRESS_ERROR", {

@@ -195,6 +195,16 @@ exports.updateSettings = async (req, res) => {
         data.savingWindowCloseTime = savingWindow.closeTime;
     }
 
+    if (req.body.digestHour !== undefined) {
+      const h = Number(req.body.digestHour);
+      if (!Number.isInteger(h) || h < 0 || h > 23) {
+        return res
+          .status(400)
+          .json({ error: "Digest hour must be an integer 0–23" });
+      }
+      data.digestHour = h;
+    }
+
     const settings = await prisma.systemSetting.update({
       where: { groupId: targetGroupId },
       data,

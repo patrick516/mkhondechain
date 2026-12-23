@@ -26,6 +26,7 @@ model Group {
   transactions Transaction[]
   auditLogs    Audit[]
   disputes     Dispute[]
+  notifications Notification[]
 
   fundBalance        Float       @default(0)
   maxLoanPercent     Float       @default(50)

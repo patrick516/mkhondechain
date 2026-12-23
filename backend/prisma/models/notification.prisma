@@ -1,0 +1,29 @@
+// In-app notifications for group admins (leaders).
+// Created by cron/jobs and request flows; shown in the navbar bell
+// and dashboard banners. All admins in a group see their group's
+// notifications (adminId null = group-wide).
+
+model Notification {
+  id      String  @id @default(cuid())
+  groupId String
+  group   Group   @relation(fields: [groupId], references: [id])
+
+  // Optional specific recipient; null → every admin in the group
+  adminId String?
+  admin   Admin?  @relation(fields: [adminId], references: [id])
+
+  // loan_approval_overdue | loan_requested | dispute_raised | …
+  type      String   @db.VarChar(50)
+  title     String   @db.VarChar(200)
+  body      String   @db.VarChar(500)
+  // Optional transaction / dispute reference for deep-linking
+  reference String?  @db.VarChar(50)
+  read      Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([groupId, read, createdAt])
+  @@index([adminId, read])
+  @@map("notifications")
+}

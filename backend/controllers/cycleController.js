@@ -84,7 +84,7 @@ exports.startCycle = async (req, res) => {
     });
 
     res.status(201).json({
-      message: "Cycle started",
+      message: "Cycle started. Previous history remains available.",
       cycleStartDate: updated.cycleStartDate,
       cycleEndDate: updated.cycleEndDate,
     });
@@ -190,7 +190,8 @@ exports.closeCycle = async (req, res) => {
     });
 
     res.status(200).json({
-      message: "Cycle closed and share-out recorded",
+      message:
+        "Cycle closed — share-out recorded. History kept; next cycle starts fresh.",
       summary: preview,
     });
   } catch (err) {

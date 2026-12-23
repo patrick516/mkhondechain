@@ -34,6 +34,7 @@ model Admin {
   auditLogs        Audit[]
   disputesLogged   Dispute[]     @relation("DisputeLoggedBy")
   disputesResolved Dispute[]     @relation("DisputeResolvedBy")
+  notifications    Notification[]
 
   lastLogin     DateTime?
   loginAttempts Int         @default(0)

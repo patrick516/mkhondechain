@@ -5,6 +5,8 @@
 
 const prisma = require("../utils/prismaClient");
 const logger = require("../utils/logger");
+const alertLeader = require("../utils/alertLeader");
+const notifyGroup = require("../utils/notifyGroup");
 
 // Called from the USSD menu — member flags a problem with their
 // account or a specific transaction.
@@ -45,6 +47,22 @@ exports.raiseDisputeViaUSSD = async (
     memberId: member.id,
     groupId: member.groupId,
     transactionId,
+  });
+
+  // Leader must know immediately — USSD copy promises this.
+  const memberName = `${member.firstName || ""} ${member.surname || ""}`.trim() || member.phone;
+  await alertLeader(
+    member.groupId,
+    "VUTO / Dispute reported",
+    `${memberName} yasindikiza vuto.\nReported a problem.\n` +
+      `Details: ${description.slice(0, 120)}\nCheck Disputes on your dashboard.`,
+  );
+  await notifyGroup({
+    groupId: member.groupId,
+    type: "dispute_raised",
+    title: "New dispute reported",
+    body: `${memberName}: ${description.slice(0, 120)}`,
+    reference: transactionReference || undefined,
   });
 
   return dispute;

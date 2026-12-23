@@ -29,14 +29,15 @@ export default function CycleCountdownBanner() {
   }
 
   return (
-    <div className="bg-amber-50 border-b border-amber-200 px-6 py-3 flex items-center justify-between">
-      <p className="text-sm text-amber-800">
+    <div className="bg-amber-50 border-b border-amber-200 px-3 sm:px-6 py-3 flex items-center justify-between">
+      <p className="text-xs sm:text-sm text-amber-800">
         <span className="font-semibold">Cycle ending soon</span> —{" "}
         {daysRemaining === 0
           ? "ends today"
           : `${daysRemaining} day${daysRemaining === 1 ? "" : "s"} remaining`}
         {endDate && ` (${new Date(endDate).toLocaleDateString()})`}. Review
-        member records before share-out.
+        member records before share-out. History is never deleted when a cycle
+        ends.
       </p>
     </div>
   );

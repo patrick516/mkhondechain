@@ -153,9 +153,14 @@ export default function ShareoutModal({
             </div>
           ) : (
             <div className="bg-red-50 border border-red-200 rounded-xl p-4 mt-4">
-              <p className="text-sm text-red-800 font-semibold mb-3">
+              <p className="text-sm text-red-800 font-semibold mb-2">
                 This cannot be undone. Payouts will be recorded, member balances
                 reset for the new cycle, and this cycle closed.
+              </p>
+              <p className="text-xs text-red-700 mb-3">
+                <strong>History is kept:</strong> all past savings, loans, and
+                repayments stay on the ledger and remain visible — nothing is
+                deleted. The next cycle starts fresh for new savings.
               </p>
               <div className="flex justify-end gap-3">
                 <button
